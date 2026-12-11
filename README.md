@@ -6,34 +6,15 @@ Quel modèle prédit le mieux le vainqueur après 15 coups par joueur ?
 
 ## Calcul de la probabilité de victoire
 
-La régression logistique estime la probabilité que les Blancs gagnent une partie décisive. Elle calcule un score $s$ puis lui applique la fonction sigmoïde.
+Le vecteur $x$ regroupe les écarts de classement, de matériel, de contrôle du centre et de roque, calculés dans le sens Blancs moins Noirs. La régression logistique apprend un poids par variable et une constante $b$.
 
 $$
-s = b + w^\top x
+s = w^\top x + b
 \qquad
 P(\text{victoire des Blancs}\mid x)=\frac{1}{1+e^{-s}}
 $$
 
-Les quatre composantes de $x$ sont calculées en soustrayant la valeur des Noirs à celle des Blancs. Les coefficients appris sur les 7 495 parties d’entraînement sont arrondis ici.
-
-| Variable | Écart au 15e coup du [GIF](https://lichess.org/3acydv1l) | Poids | Contribution au score |
-|---|---:|---:|---:|
-| Classement | −46 | 0,004518 | −0,2078 |
-| Matériel | +1 point | 0,187531 | +0,1875 |
-| Contrôle du centre | +1 case | 0,063662 | +0,0637 |
-| Roque | 0 | 0,142387 | 0 |
-
-Avec la constante $b \approx 0{,}1243$, le calcul donne
-
-$$
-s \approx 0{,}1243 - 0{,}2078 + 0{,}1875 + 0{,}0637 = 0{,}1677
-$$
-
-$$
-P(\text{victoire des Blancs}\mid x) \approx \frac{1}{1+e^{-0{,}1677}} \approx 54{,}2\,\%
-$$
-
-Après **1. e4 e5**, seul le classement distingue les deux camps. Le score est négatif ($s \approx -0{,}0835$), soit **47,9 %** pour les Blancs. Au 15e coup, le matériel et le contrôle du centre compensent le retard au classement. Le score passe au-dessus de zéro, ce qui correspond à une probabilité supérieure à 50 %.
+La sigmoïde transforme le score $s$ en probabilité. Un score positif favorise les Blancs, un score négatif favorise les Noirs. Un score nul donne des chances égales aux deux camps.
 
 Seule la prédiction au 15e coup a été évaluée. Les valeurs intermédiaires du GIF sont indicatives.
 
