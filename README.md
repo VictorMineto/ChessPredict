@@ -4,11 +4,17 @@ Quel modèle prédit le mieux le vainqueur après 15 coups par joueur ?
 
 ![Échiquier et probabilité estimée de victoire des Blancs](partie.gif)
 
-Le pourcentage indique la probabilité de victoire des Blancs selon la régression logistique. Dans [cette partie](https://lichess.org/3acydv1l), elle atteint 54,2 % après le 15e coup des Noirs. Les estimations intermédiaires du GIF sont indicatives.
+## Comment fonctionne le modèle ?
+
+La régression logistique compare les Blancs et les Noirs en tenant compte du classement, de la valeur des pièces restantes, du contrôle du centre et du roque. À partir des parties d’entraînement, elle apprend le poids de chaque critère. Elle combine ensuite ces écarts en un score qu’elle transforme en probabilité de victoire des Blancs. Au-dessus de 50 %, elle prédit une victoire des Blancs.
+
+Dans [la partie du GIF](https://lichess.org/3acydv1l), les Blancs ont 46 points de classement de moins. Après 1. e4 e5, les trois autres critères sont à égalité, d’où une estimation de **47,9 %**. Au 15e coup, leur avantage matériel et leur meilleur contrôle du centre font passer cette estimation à **54,2 %**.
+
+Seules les positions après le 15e coup des Noirs ont servi à entraîner et à tester le modèle. Les estimations précédentes sont indicatives.
 
 ## Résultats au 15e coup
 
-Les trois modèles comparent les deux camps selon leur classement, la valeur des pièces restantes, le contrôle du centre et le roque. La référence consiste à choisir le joueur le mieux classé.
+Les trois modèles utilisent les mêmes critères. La règle de référence choisit le joueur le mieux classé.
 
 | Méthode | Gagnants trouvés sur 1 891 | Taux de réussite |
 |---|---:|---:|
