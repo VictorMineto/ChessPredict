@@ -4,13 +4,38 @@ Quel modèle prédit le mieux le vainqueur après 15 coups par joueur ?
 
 ![Échiquier et probabilité estimée de victoire des Blancs](partie.gif)
 
-## Comment fonctionne le modèle ?
+## Calcul de la probabilité de victoire
 
-La régression logistique compare les Blancs et les Noirs en tenant compte du classement, de la valeur des pièces restantes, du contrôle du centre et du roque. À partir des parties d’entraînement, elle apprend le poids de chaque critère. Elle combine ensuite ces écarts en un score qu’elle transforme en probabilité de victoire des Blancs. Au-dessus de 50 %, elle prédit une victoire des Blancs.
+La régression logistique estime la probabilité que les Blancs gagnent une partie décisive. Elle calcule un score $s$ puis lui applique la fonction sigmoïde.
 
-Dans [la partie du GIF](https://lichess.org/3acydv1l), les Blancs ont 46 points de classement de moins. Après 1. e4 e5, les trois autres critères sont à égalité, d’où une estimation de **47,9 %**. Au 15e coup, leur avantage matériel et leur meilleur contrôle du centre font passer cette estimation à **54,2 %**.
+$$
+s = b + w^\top x
+\qquad
+P(\text{victoire des Blancs}\mid x)=\frac{1}{1+e^{-s}}
+$$
 
-Seules les positions après le 15e coup des Noirs ont servi à entraîner et à tester le modèle. Les estimations précédentes sont indicatives.
+Les quatre composantes de $x$ sont calculées en soustrayant la valeur des Noirs à celle des Blancs. Les coefficients appris sur les 7 495 parties d’entraînement sont arrondis ici.
+
+| Variable | Écart au 15e coup du [GIF](https://lichess.org/3acydv1l) | Poids | Contribution au score |
+|---|---:|---:|---:|
+| Classement | −46 | 0,004518 | −0,2078 |
+| Matériel | +1 point | 0,187531 | +0,1875 |
+| Contrôle du centre | +1 case | 0,063662 | +0,0637 |
+| Roque | 0 | 0,142387 | 0 |
+
+Avec la constante $b \approx 0{,}1243$, le calcul donne
+
+$$
+s \approx 0{,}1243 - 0{,}2078 + 0{,}1875 + 0{,}0637 = 0{,}1677
+$$
+
+$$
+P(\text{victoire des Blancs}\mid x) \approx \frac{1}{1+e^{-0{,}1677}} \approx 54{,}2\,\%
+$$
+
+Après **1. e4 e5**, seul le classement distingue les deux camps. Le score est négatif ($s \approx -0{,}0835$), soit **47,9 %** pour les Blancs. Au 15e coup, le matériel et le contrôle du centre compensent le retard au classement. Le score passe au-dessus de zéro, ce qui correspond à une probabilité supérieure à 50 %.
+
+Seule la prédiction au 15e coup a été évaluée. Les valeurs intermédiaires du GIF sont indicatives.
 
 ## Résultats au 15e coup
 
