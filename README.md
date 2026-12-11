@@ -1,55 +1,34 @@
 # ChessPredict
 
-**Après dix coups de chaque joueur, peut-on mieux prédire le vainqueur qu’en choisissant simplement le mieux classé ?**
+Après dix coups de chaque joueur, la position sur l’échiquier aide-t-elle à prédire le vainqueur ?
 
-Sur 2 000 parties de test, la régression logistique trouve **35 gagnants de plus**. Le classement reste l’indice le plus utile.
+Sur 2 000 parties de test, la régression logistique trouve **35 gagnants de plus** qu’en choisissant systématiquement le joueur le mieux classé.
 
-[Lire le notebook pas à pas](ChessPredict.ipynb) · [Rejouer la partie sur Lichess](https://lichess.org/cl62xibr)
+![Défense scandinave et évolution de la probabilité de victoire des Blancs](partie.gif)
 
-![Évolution des chances de victoire des Blancs au fil des dix premiers tours](partie.gif)
+Au huitième coup, la dame blanche prend un cavalier en c6. Deux coups plus tard, le modèle estime les chances de victoire des Blancs à 68,9 %. [Les Noirs remportent pourtant la partie.](https://lichess.org/cl62xibr)
 
-Au huitième tour, la dame blanche prend un cavalier en c6. Après dix tours, les Blancs ont quatre points de matériel d’avance. Le modèle leur donne **68,9 % de chances de gagner**. Les Noirs finissent pourtant par l’emporter.
+## Résultats
 
-## Ce que le modèle voit
+Le modèle compare le classement des joueurs, la valeur de leurs pièces, leur contrôle du centre et le roque de chaque camp.
 
-Chaque partie devient une ligne de quatre nombres. Voici celle de l’animation, toujours du point de vue des Blancs.
-
-| Indice | Calcul | Valeur |
-|---|---|---:|
-| Classement | 1 536 moins 1 514 | +22 |
-| Matériel | Un cavalier et un pion d’avance en valeur | +4 |
-| Contrôle du centre | Autant de cases centrales attaquées dans chaque camp | 0 |
-| Roque | Aucun des deux joueurs n’a roqué | 0 |
-
-La régression apprend un poids pour chaque indice à partir de 8 000 parties. Elle additionne les quatre contributions et une constante, puis transforme ce score en probabilité. La section 5 du notebook refait ce calcul à la main.
-
-## Résultats sur les 2 000 parties suivantes
-
-| Méthode | Gagnants trouvés | Taux de réussite |
+| Méthode | Gagnants bien prédits | Taux de réussite |
 |---|---:|---:|
-| Choisir le mieux classé | 1 325 | 66,25 % |
-| Régression logistique | **1 360** | **68,00 %** |
+| Joueur le mieux classé | 1 325 | 66,25 % |
 | Forêt aléatoire | 1 328 | 66,40 % |
+| Régression logistique | **1 360** | **68,00 %** |
 
-Sans les classements, la régression tombe à **56,65 %**. Choisir systématiquement les Blancs donnerait 51,90 %.
+Sans les classements, la régression tombe à **56,65 %**. La position apporte donc un complément d’information, mais le niveau des joueurs reste l’indice le plus utile.
 
-![Taux de réussite après chaque tour sur les mêmes parties de test](progression.png)
+![Taux de réussite après chaque coup, de 66,45 % à 68 %](progression.png)
 
-La courbe verte progresse de 66,45 % à 68 % en dix tours. Chaque point correspond à un modèle entraîné avec les seuls coups déjà joués. L’axe vertical est agrandi pour rendre les petits écarts visibles.
+## Données et code
 
-## Essayer soi-même
+Les 10 000 parties proviennent de [Lichess](https://database.lichess.org/) (janvier 2013, CC0). Seules les parties décisives ayant dépassé dix coups par joueur sont retenues. Les 8 000 premières servent à l’entraînement et les 2 000 suivantes au test.
 
-Le [notebook](ChessPredict.ipynb) contient le code, les explications et les résultats. Pour le modifier, télécharge [le dépôt](https://github.com/VictorMineto/ChessPredict/archive/refs/heads/main.zip), décompresse-le et lance ces commandes depuis son dossier avec Python 3.12.
+[Notebook avec les résultats](ChessPredict.ipynb) · [Données](parties.csv.gz)
 
 ```bash
 python -m pip install -r requirements.txt
 python -m jupyter lab ChessPredict.ipynb
 ```
-
-Pour commencer, remplace `i = 14` par `i = 0` dans la section 5. Essaie de deviner le gagnant à partir des quatre indices avant de regarder le résultat.
-
-## Données et limites
-
-L’échantillon provient de [l’archive Lichess de janvier 2013](https://database.lichess.org/standard/lichess_db_standard_rated_2013-01.pgn.zst), publiée sous [CC0](https://database.lichess.org/). Le fichier fourni contient 10 000 parties tirées au hasard avec la graine 42, puis triées par date de début. Il conserve uniquement les vingt premiers demi-coups, les deux classements, l’identifiant, la date et le résultat.
-
-Les parties nulles et celles terminées avant ou pendant le dixième tour sont exclues. Les probabilités portent donc sur des parties décisives qui dépassent ce stade. Un même joueur peut apparaître dans les deux groupes. Ces scores ne garantissent pas les mêmes performances sur les parties actuelles.
